@@ -1,0 +1,48 @@
+server:
+  port: ${KAFKA_EDU_BIND_PORT:8090}
+
+api:
+  prefix:
+    public: ${KAFKA_EDU_WEB_PREFIX_PUBLIC:/api/kafka-edu}
+    private: ${KAFKA_EDU_WEB_PREFIX_PRIVATE:/kafka-edu}
+
+spring:
+  main:
+    banner-mode: off
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: true
+    consumer:
+      auto-startup: ${KAFKA_EDU_KAFKA_CONSUMER_AUTO_START:true}
+      group-id: ${KAFKA_EDU_KAFKA_CONSUMER_GROUP_ID:kafka-edu}
+      auto-offset-reset: ${KAFKA_EDU_KAFKA_CONSUMER_AUTO_OFFSET_RESET:earliest}
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      enable-auto-commit: false
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.use.type.headers: true
+    listener:
+      ack-mode: manual_immediate
+
+springdoc:
+  api-docs:
+    enabled: ${KAFKA_EDU_API_DOCS_ENABLED:true}
+    path: ${api.prefix.private}/swagger/v3/api-docs
+  swagger-ui:
+    path: ${api.prefix.private}/swagger-ui
+
+logging:
+  level:
+    ROOT: ${KAFKA_EDU_LOGGING_LEVEL_ROOT:INFO}
+
+kafka:
+  topic:
+    kafka-edu:
+      item:
+        name: ${KAFKA_TOPIC_KAFKA_EDU_ITEM:kafka-edu.item}
+        auto-startup: ${KAFKA_TOPIC_KAFKA_EDU_ITEM_AUTO_START:${spring.kafka.consumer.auto-startup}}

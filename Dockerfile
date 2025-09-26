@@ -1,10 +1,10 @@
-FROM maven:3-jdk-8-alpine
+FROM maven:3.8.4-openjdk-17 as build
+WORKDIR /app
+COPY . /app/.
+RUN mvn -f /app/pom.xml clean package -Dmaven.test.skip=true
 
-WORKDIR /usr/src/app
-
-COPY . /usr/src/app
-RUN mvn package
-
-ENV PORT 5000
-EXPOSE $PORT
-CMD [ "sh", "-c", "mvn -Dserver.port=${PORT} spring-boot:run" ]
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+COPY --from=build /app/target/*.jar /app/*.jar
+EXPOSE 8090
+ENTRYPOINT ["java", "-jar", "/app/*.jar"]
